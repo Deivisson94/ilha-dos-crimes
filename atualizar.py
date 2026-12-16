@@ -27,7 +27,7 @@ AUTH_FAILED = False
 
 summoners = [
     {"id": "1", "name": "IDC BABY", "tag": "BABY"},
-    {"id": "2", "name": "sailor mars", "tag": "408"},
+    {"id": "2", "name": "kyzari", "tag": "408"},
     {"id": "3", "name": "IDC Malvadeza", "tag": "BR1"},
     {"id": "4", "name": "IDC PaiPelado", "tag": "BR1"},
     {"id": "5", "name": "IDC yOKA", "tag": "pnl"},
