@@ -4,8 +4,7 @@ import time
 import json
 import urllib.parse
 import requests
-import re
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
 
 try:
   from zoneinfo import ZoneInfo
@@ -58,7 +57,6 @@ tier_weights = {
 
 div_weights = {"I": 400, "II": 300, "III": 200, "IV": 100}
 
-SUMMONERS_RE = re.compile(r"const summoners = (\[.*?\]);", re.DOTALL)
 
 
 def riot_get(url, timeout=10):
@@ -82,12 +80,28 @@ def riot_get(url, timeout=10):
 # Dados anteriores (para NÃO apagar o painel se a API falhar numa execução)
 previous_by_id = {}
 try:
-  with open("index.html", "r", encoding="utf-8") as f:
-    _m = SUMMONERS_RE.search(f.read())
-  if _m:
-    previous_by_id = {str(p.get("id")): p for p in json.loads(_m.group(1))}
+  with open("dados.json", "r", encoding="utf-8") as f:
+    _dados = json.load(f)
+  _players = _dados.get("players", []) if isinstance(_dados, dict) else _dados
+  previous_by_id = {str(p.get("id")): p for p in _players}
+except FileNotFoundError:
+  print("ℹ️ dados.json ainda não existe; começando do zero.")
 except Exception as e:
   print(f"⚠️ Não foi possível ler os dados anteriores: {e}")
+
+# Cache de PUUIDs: evita 1 chamada de conta por jogador a cada execução.
+# Se um PUUID guardado parar de responder, a entrada é descartada e a
+# próxima execução resolve a conta de novo pelo Riot ID.
+puuid_cache = {}
+try:
+  with open("puuids.json", "r", encoding="utf-8") as f:
+    _cache = json.load(f)
+  if isinstance(_cache, dict):
+    puuid_cache = {str(k): v for k, v in _cache.items() if v}
+except FileNotFoundError:
+  pass
+except Exception as e:
+  print(f"⚠️ Não foi possível ler o cache de PUUIDs: {e}")
 
 # Pega SEMPRE a versão mais recente do DataDragon
 try:
@@ -149,12 +163,14 @@ print("🧠 ILHA DOS CRIMES - EXTRAÇÃO OTIMIZADA (SEM RATE LIMIT)")
 print("==================================================\n")
 
 players_ok = 0
+ok_ids = set()
 
 for s in summoners:
   print("--------------------------------------------------")
   print(f"🔍 Extraindo dados de: {s['name']} #{s['tag']}")
 
   prev = previous_by_id.get(s["id"], {})
+  puuid_from_cache = False
   player_ok = False  # só vira True se conta + invocador responderem 200
 
   encoded_name = urllib.parse.quote(s["name"].strip())
@@ -183,11 +199,18 @@ for s in summoners:
   history_fetched = False
 
   try:
-    acc_url = f"https://americas.api.riotgames.com/riot/account/v1/accounts/by-riot-id/{encoded_name}/{encoded_tag}"
-    res_acc = riot_get(acc_url)
+    puuid = puuid_cache.get(s["id"])
+    puuid_from_cache = bool(puuid)
+    res_acc = None
+    if not puuid:
+      acc_url = f"https://americas.api.riotgames.com/riot/account/v1/accounts/by-riot-id/{encoded_name}/{encoded_tag}"
+      res_acc = riot_get(acc_url)
+      if res_acc.status_code == 200:
+        puuid = res_acc.json().get("puuid")
+        if puuid:
+          puuid_cache[s["id"]] = puuid
 
-    if res_acc.status_code == 200:
-      puuid = res_acc.json().get("puuid")
+    if puuid:
 
       # 0. PARTIDA AO VIVO
       live_game = get_live_game(puuid, champ_id_to_name)
@@ -438,9 +461,14 @@ for s in summoners:
                   },
               })
     else:
-      print(f"  ⚠️ Conta não encontrada/erro (HTTP {res_acc.status_code}).")
+      _status = res_acc.status_code if res_acc is not None else "sem PUUID"
+      print(f"  ⚠️ Conta não encontrada/erro (HTTP {_status}).")
   except Exception as e:
     print(f"  ❌ Erro: {e}")
+
+  # PUUID em cache que não respondeu: descarta para resolver de novo na próxima
+  if not player_ok and puuid_from_cache and not AUTH_FAILED:
+    puuid_cache.pop(s["id"], None)
 
   # Se a API falhou para este jogador, mantém o que já estava no painel
   if not player_ok:
@@ -451,6 +479,7 @@ for s in summoners:
     continue
 
   players_ok += 1
+  ok_ids.add(s["id"])
   if history_fetched:
     history_list = new_history
 
@@ -518,32 +547,69 @@ for s in summoners:
   }
   updated_data.append(player_info)
 
-# Se a chave expirou/é inválida ou nenhum invocador respondeu, NÃO mexe no painel
+# Se a chave expirou/é inválida ou nenhum invocador respondeu, NÃO mexe nos dados
 if AUTH_FAILED or players_ok == 0:
   print("\n❌ A API da Riot recusou a chave ou nenhum invocador respondeu.")
-  print("   O index.html NÃO foi alterado. Gere uma nova chave e atualize o Secret RIOT_API_KEY.")
+  print("   Os dados NÃO foram alterados. Gere uma nova chave e atualize o Secret RIOT_API_KEY.")
   sys.exit(1)
 
 updated_data.sort(key=lambda x: x.get("score", 0), reverse=True)
 
+now_br = datetime.now(TZ_BR) if TZ_BR else datetime.now(timezone.utc)
+today = now_br.strftime("%Y-%m-%d")
+
+
+def write_json_atomic(path, payload):
+  tmp = path + ".tmp"
+  with open(tmp, "w", encoding="utf-8") as f:
+    json.dump(payload, f, ensure_ascii=False, indent=1)
+    f.write("\n")
+  os.replace(tmp, path)
+
+
 try:
-  with open("index.html", "r", encoding="utf-8") as f:
-    html_content = f.read()
+  # 1. Retrato atual (a página lê este arquivo)
+  write_json_atomic("dados.json", {
+      "updatedAt": now_br.isoformat(timespec="seconds"),
+      "ddragonVer": ddragon_ver,
+      "players": updated_data,
+  })
 
-  json_str = json.dumps(updated_data, ensure_ascii=False, indent=2)
-  # lambda: evita que o re.sub interprete barras invertidas do JSON
-  new_html, n = SUMMONERS_RE.subn(
-      lambda m: f"const summoners = {json_str};", html_content, count=1
-  )
-  if n != 1:
-    raise RuntimeError("bloco 'const summoners = [...]' não encontrado no index.html")
+  # 2. Histórico diário (1 retrato por jogador por dia, últimos 90 dias)
+  historico = {"players": {}}
+  try:
+    with open("historico.json", "r", encoding="utf-8") as f:
+      _hist = json.load(f)
+    if isinstance(_hist, dict) and isinstance(_hist.get("players"), dict):
+      historico = _hist
+  except FileNotFoundError:
+    pass
+  except Exception as e:
+    print(f"⚠️ Não foi possível ler o histórico anterior: {e}")
 
-  with open("index.html", "w", encoding="utf-8") as f:
-    f.write(new_html)
+  cutoff = (now_br - timedelta(days=90)).strftime("%Y-%m-%d")
+  for p in updated_data:
+    if p["id"] not in ok_ids:
+      continue  # não grava retrato de quem não atualizou nesta execução
+    entries = historico["players"].setdefault(p["id"], [])
+    snapshot = {
+        "date": today,
+        "solo": {k: p["solo"].get(k) for k in ("tier", "division", "lp")},
+        "flex": {k: p["flex"].get(k) for k in ("tier", "division", "lp")},
+        "score": p.get("score", 0),
+    }
+    entries = [e for e in entries if e.get("date") != today and e.get("date", "") >= cutoff]
+    entries.append(snapshot)
+    entries.sort(key=lambda e: e.get("date", ""))
+    historico["players"][p["id"]] = entries
+  write_json_atomic("historico.json", historico)
+
+  # 3. Cache de PUUIDs atualizado
+  write_json_atomic("puuids.json", puuid_cache)
 
   print("\n==================================================")
   print(f"✅ PAINEL ATUALIZADO COM SUCESSO! ({players_ok}/{len(summoners)} invocadores atualizados)")
   print("==================================================")
 except Exception as e:
-  print(f"\n❌ Erro ao salvar index.html: {e}")
+  print(f"\n❌ Erro ao salvar os dados: {e}")
   sys.exit(1)
