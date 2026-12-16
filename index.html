@@ -31,7 +31,7 @@
   }
   .wrap{max-width:860px;margin:0 auto}
   header{display:flex;align-items:center;gap:14px;margin-bottom:6px}
-  header img{width:60px;height:60px;border-radius:16px;object-fit:cover;border:1px solid var(--line)}
+  header img{height:68px;width:auto;max-width:190px;object-fit:contain;flex:none;filter:drop-shadow(0 4px 16px rgba(216,15,242,.40))}
   h1{font-size:26px;font-weight:800;letter-spacing:.4px;line-height:1.05}
   h1 .grad{background:linear-gradient(90deg,var(--rosa),var(--magenta),var(--roxo));
     -webkit-background-clip:text;background-clip:text;color:transparent}
@@ -92,8 +92,9 @@
   .seta{color:var(--muted);transition:transform .2s;flex:none}
   .jogador.aberto .seta{transform:rotate(180deg)}
 
-  .detalhe{display:none;border-top:1px solid var(--line);padding:14px;background:rgba(0,0,0,.18)}
-  .jogador.aberto .detalhe{display:block}
+  .detalhe{max-height:0;overflow:hidden;padding:0 14px;background:rgba(0,0,0,.18);
+    transition:max-height .45s ease,padding .45s ease}
+  .jogador.aberto .detalhe{max-height:1400px;padding:14px;border-top:1px solid var(--line)}
   .detalhe h3{font-size:13px;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);margin:14px 0 8px}
   .detalhe h3:first-child{margin-top:0}
   .filas{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -128,6 +129,41 @@
     color:#fff;border:0;border-radius:10px;padding:10px 20px;font:inherit;font-weight:700;cursor:pointer}
   footer{margin-top:34px;text-align:center;color:var(--muted);font-size:12.5px;line-height:1.6}
   .oculto{display:none!important}
+
+  /* Animações */
+  @keyframes entra{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+  @keyframes brilho{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+  @keyframes halo{0%,100%{box-shadow:0 0 0 0 rgba(216,15,242,.35)}50%{box-shadow:0 0 22px 2px rgba(216,15,242,.35)}}
+  @keyframes desenha{from{stroke-dashoffset:600}to{stroke-dashoffset:0}}
+  header{animation:entra .6s ease both}
+  header img{animation:entra .6s ease both}
+  h1 .grad{background-size:200% auto;animation:brilho 5s ease-in-out infinite}
+  .atualizado{animation:entra .6s .1s ease both}
+  .atualizado .dot{animation:pulsa 2s infinite}
+  h2{animation:entra .55s ease both}
+  .live-card{animation:entra .55s ease both,halo 2.2s ease-in-out infinite}
+  .premio{animation:entra .55s ease both;transition:transform .25s ease,border-color .25s ease,box-shadow .25s ease}
+  .premio:nth-child(2){animation-delay:.07s}.premio:nth-child(3){animation-delay:.14s}.premio:nth-child(4){animation-delay:.21s}
+  .premio:hover{transform:translateY(-3px);border-color:var(--magenta);box-shadow:0 10px 26px rgba(216,15,242,.18)}
+  .jogador{animation:entra .55s ease both;transition:transform .25s ease,border-color .25s ease,box-shadow .25s ease}
+  .jogador:nth-child(2){animation-delay:.05s}.jogador:nth-child(3){animation-delay:.10s}
+  .jogador:nth-child(4){animation-delay:.15s}.jogador:nth-child(5){animation-delay:.20s}
+  .jogador:nth-child(6){animation-delay:.25s}.jogador:nth-child(7){animation-delay:.30s}
+  .jogador:nth-child(8){animation-delay:.35s}.jogador:nth-child(9){animation-delay:.40s}
+  .jogador:nth-child(10){animation-delay:.45s}.jogador:nth-child(11){animation-delay:.50s}
+  .jogador:hover{transform:translateY(-2px);border-color:var(--roxo);box-shadow:0 10px 26px rgba(128,15,242,.20)}
+  .jogador.top1:hover{border-color:var(--ouro);box-shadow:0 0 0 1px var(--ouro),0 12px 32px rgba(242,176,53,.22)}
+  .avatar,.mains img,.live-card img{transition:transform .25s ease}
+  .jogador:hover .avatar{transform:scale(1.06)}
+  .mains img:hover{transform:scale(1.18)}
+  .confronto{animation:entra .55s ease both;transition:border-color .25s ease,transform .25s ease}
+  .confronto:hover{transform:translateY(-2px);border-color:var(--roxo)}
+  .spark polyline,.spark path{stroke-dasharray:600;animation:desenha 1.2s ease both}
+  .estado button{transition:transform .2s ease,box-shadow .2s ease}
+  .estado button:hover{transform:translateY(-2px);box-shadow:0 8px 22px rgba(216,15,242,.35)}
+  @media (prefers-reduced-motion:reduce){
+    *,*::before,*::after{animation:none!important;transition:none!important}
+  }
 </style>
 </head>
 <body>
