@@ -4,8 +4,7 @@ import time
 import json
 import urllib.parse
 import requests
-import re
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
 
 try:
   from zoneinfo import ZoneInfo
@@ -58,7 +57,6 @@ tier_weights = {
 
 div_weights = {"I": 400, "II": 300, "III": 200, "IV": 100}
 
-SUMMONERS_RE = re.compile(r"const summoners = (\[.*?\]);", re.DOTALL)
 
 
 def riot_get(url, timeout=10):
@@ -82,12 +80,28 @@ def riot_get(url, timeout=10):
 # Dados anteriores (para NÃO apagar o painel se a API falhar numa execução)
 previous_by_id = {}
 try:
-  with open("index.html", "r", encoding="utf-8") as f:
-    _m = SUMMONERS_RE.search(f.read())
-  if _m:
-    previous_by_id = {str(p.get("id")): p for p in json.loads(_m.group(1))}
+  with open("dados.json", "r", encoding="utf-8") as f:
+    _dados = json.load(f)
+  _players = _dados.get("players", []) if isinstance(_dados, dict) else _dados
+  previous_by_id = {str(p.get("id")): p for p in _players}
+except FileNotFoundError:
+  print("ℹ️ dados.json ainda não existe; começando do zero.")
 except Exception as e:
   print(f"⚠️ Não foi possível ler os dados anteriores: {e}")
+
+# Cache de PUUIDs: evita 1 chamada de conta por jogador a cada execução.
+# Se um PUUID guardado parar de responder, a entrada é descartada e a
+# próxima execução resolve a conta de novo pelo Riot ID.
+puuid_cache = {}
+try:
+  with open("puuids.json", "r", encoding="utf-8") as f:
+    _cache = json.load(f)
+  if isinstance(_cache, dict):
+    puuid_cache = {str(k): v for k, v in _cache.items() if v}
+except FileNotFoundError:
+  pass
+except Exception as e:
+  print(f"⚠️ Não foi possível ler o cache de PUUIDs: {e}")
 
 # Pega SEMPRE a versão mais recente do DataDragon
 try:
@@ -149,12 +163,14 @@ print("🧠 ILHA DOS CRIMES - EXTRAÇÃO OTIMIZADA (SEM RATE LIMIT)")
 print("==================================================\n")
 
 players_ok = 0
+ok_ids = set()
 
 for s in summoners:
   print("--------------------------------------------------")
   print(f"🔍 Extraindo dados de: {s['name']} #{s['tag']}")
 
   prev = previous_by_id.get(s["id"], {})
+  puuid_from_cache = False
   player_ok = False  # só vira True se conta + invocador responderem 200
 
   encoded_name = urllib.parse.quote(s["name"].strip())
@@ -183,11 +199,18 @@ for s in summoners:
   history_fetched = False
 
   try:
-    acc_url = f"https://americas.api.riotgames.com/riot/account/v1/accounts/by-riot-id/{encoded_name}/{encoded_tag}"
-    res_acc = riot_get(acc_url)
+    puuid = puuid_cache.get(s["id"])
+    puuid_from_cache = bool(puuid)
+    res_acc = None
+    if not puuid:
+      acc_url = f"https://americas.api.riotgames.com/riot/account/v1/accounts/by-riot-id/{encoded_name}/{encoded_tag}"
+      res_acc = riot_get(acc_url)
+      if res_acc.status_code == 200:
+        puuid = res_acc.json().get("puuid")
+        if puuid:
+          puuid_cache[s["id"]] = puuid
 
-    if res_acc.status_code == 200:
-      puuid = res_acc.json().get("puuid")
+    if puuid:
 
       # 0. PARTIDA AO VIVO
       live_game = get_live_game(puuid, champ_id_to_name)
@@ -257,13 +280,15 @@ for s in summoners:
               "list": m_list,
           }
 
-      # 3. HISTÓRICO DE PARTIDAS (5 recentes para poupar a API)
-      matches_url = f"https://americas.api.riotgames.com/lol/match/v5/matches/by-puuid/{puuid}/ids?start=0&count=5"
+      # 3. HISTÓRICO DE PARTIDAS (20 recentes; detalhe dos times só nas 5 primeiras)
+      matches_url = f"https://americas.api.riotgames.com/lol/match/v5/matches/by-puuid/{puuid}/ids?start=0&count=20"
       res_matches = riot_get(matches_url)
 
       if res_matches.status_code == 200:
-        history_fetched = True
         match_ids = res_matches.json()
+        # Lista vazia é um resultado válido; se houver IDs mas todos os
+        # detalhes falharem, preservamos o histórico anterior.
+        history_fetched = len(match_ids) == 0
 
         for m_id in match_ids:
           m_url = f"https://americas.api.riotgames.com/lol/match/v5/matches/{m_id}"
@@ -298,19 +323,21 @@ for s in summoners:
               q_type = "Normal / Outro"
 
             blue_team, red_team = [], []
-            blue_kills, blue_gold, blue_damage, blue_wards, blue_cs = (
-                0, 0, 0, 0, 0,
-            )
-            red_kills, red_gold, red_damage, red_wards, red_cs = 0, 0, 0, 0, 0
+            blue_kills = blue_gold = blue_damage = blue_wards = blue_cs = 0
+            red_kills = red_gold = red_damage = red_wards = red_cs = 0
+            blue_vision = red_vision = 0
             target_player = None
 
             for p in info.get("participants", []):
               t_id = p.get("teamId", 100)
               k_val = p.get("kills", 0)
+              dmg_val = p.get("totalDamageDealtToChampions", 0)
               if t_id == 100:
                 blue_kills += k_val
+                blue_damage += dmg_val
               else:
                 red_kills += k_val
+                red_damage += dmg_val
 
             for p in info.get("participants", []):
               p_puuid = p.get("puuid")
@@ -324,6 +351,8 @@ for s in summoners:
               damage_taken = p.get("totalDamageTaken", 0)
               gold = p.get("goldEarned", 0)
               wards = p.get("wardsPlaced", 0)
+              vision_score = p.get("visionScore", 0)
+              role = p.get("teamPosition") or p.get("individualPosition") or ""
               cs = p.get("totalMinionsKilled", 0) + p.get(
                   "neutralMinionsKilled", 0
               )
@@ -342,6 +371,12 @@ for s in summoners:
                   (kills + assists) / deaths if deaths > 0 else (kills + assists)
               )
               op_score = round(min(10.0, max(2.0, 3.0 + kda_val * 1.2)), 1)
+              tot_team_damage = blue_damage if team_id == 100 else red_damage
+              damage_share = (
+                  round((damage / tot_team_damage) * 100, 1)
+                  if tot_team_damage > 0
+                  else 0
+              )
 
               player_dict = {
                   "name": p.get("riotIdGameName", p.get("summonerName", "P1")),
@@ -355,6 +390,9 @@ for s in summoners:
                   "damageTaken": damage_taken,
                   "gold": gold,
                   "wards": wards,
+                  "visionScore": vision_score,
+                  "role": role,
+                  "damageShare": damage_share,
                   "cs": cs,
                   "csMin": cs_min,
                   "items": items,
@@ -368,14 +406,14 @@ for s in summoners:
               if team_id == 100:
                 blue_team.append(player_dict)
                 blue_gold += gold
-                blue_damage += damage
                 blue_wards += wards
+                blue_vision += vision_score
                 blue_cs += cs
               else:
                 red_team.append(player_dict)
                 red_gold += gold
-                red_damage += damage
                 red_wards += wards
+                red_vision += vision_score
                 red_cs += cs
 
               if p_puuid == puuid:
@@ -394,6 +432,8 @@ for s in summoners:
                     "csTotal": 0,
                     "durationTotal": 0,
                     "damageTotal": 0,
+                    "visionTotal": 0,
+                    "kpTotal": 0,
                 }
               champ_stats[c_name]["games"] += 1
               if target_player["win"]:
@@ -404,43 +444,71 @@ for s in summoners:
               champ_stats[c_name]["csTotal"] += target_player["cs"]
               champ_stats[c_name]["durationTotal"] += duration_min
               champ_stats[c_name]["damageTotal"] += target_player["damage"]
+              champ_stats[c_name]["visionTotal"] += target_player["visionScore"]
+              champ_stats[c_name]["kpTotal"] += target_player["pKillPct"]
 
-              new_history.append({
+              match_summary = {
                   "matchId": m_id,
+                  "timestamp": int(info.get("gameCreation", 0)),
+                  "queueId": q_id,
                   "queueCategory": queue_category,
                   "seasonYear": match_year,
                   "champion": target_player["champion"],
+                  "role": target_player["role"],
                   "kills": target_player["kills"],
                   "deaths": target_player["deaths"],
                   "assists": target_player["assists"],
                   "pKillPct": target_player["pKillPct"],
+                  "killParticipation": target_player["pKillPct"],
+                  "damage": target_player["damage"],
+                  "damageShare": target_player["damageShare"],
+                  "gold": target_player["gold"],
+                  "wards": target_player["wards"],
+                  "visionScore": target_player["visionScore"],
+                  "cs": target_player["cs"],
+                  "csMin": target_player["csMin"],
                   "win": target_player["win"],
                   "type": q_type,
                   "time": match_dt.strftime("%d/%m %H:%M"),
                   "duration": f"{int(duration_min)}m",
+                  "durationMin": duration_min,
                   "items": target_player["items"],
                   "opScore": target_player["opScore"],
-                  "blueTeam": blue_team,
-                  "redTeam": red_team,
-                  "blueStats": {
-                      "kills": blue_kills,
-                      "gold": blue_gold,
-                      "damage": blue_damage,
-                      "wards": blue_wards,
-                      "cs": blue_cs,
-                  },
-                  "redStats": {
-                      "kills": red_kills,
-                      "gold": red_gold,
-                      "damage": red_damage,
-                      "wards": red_wards,
-                      "cs": red_cs,
-                  },
-              })
+              }
+              # Times completos só nas 5 partidas mais recentes: mantém os
+              # confrontos do grupo sem inflar o dados.json com 20x10 jogadores.
+              if len(new_history) < 5:
+                match_summary.update({
+                    "blueTeam": blue_team,
+                    "redTeam": red_team,
+                    "blueStats": {
+                        "kills": blue_kills,
+                        "gold": blue_gold,
+                        "damage": blue_damage,
+                        "wards": blue_wards,
+                        "visionScore": blue_vision,
+                        "cs": blue_cs,
+                    },
+                    "redStats": {
+                        "kills": red_kills,
+                        "gold": red_gold,
+                        "damage": red_damage,
+                        "wards": red_wards,
+                        "visionScore": red_vision,
+                        "cs": red_cs,
+                    },
+                })
+              new_history.append(match_summary)
+              history_fetched = True
     else:
-      print(f"  ⚠️ Conta não encontrada/erro (HTTP {res_acc.status_code}).")
+      _status = res_acc.status_code if res_acc is not None else "sem PUUID"
+      print(f"  ⚠️ Conta não encontrada/erro (HTTP {_status}).")
   except Exception as e:
     print(f"  ❌ Erro: {e}")
+
+  # PUUID em cache que não respondeu: descarta para resolver de novo na próxima
+  if not player_ok and puuid_from_cache and not AUTH_FAILED:
+    puuid_cache.pop(s["id"], None)
 
   # Se a API falhou para este jogador, mantém o que já estava no painel
   if not player_ok:
@@ -451,6 +519,7 @@ for s in summoners:
     continue
 
   players_ok += 1
+  ok_ids.add(s["id"])
   if history_fetched:
     history_list = new_history
 
@@ -488,6 +557,9 @@ for s in summoners:
         "avgKDA": f"{avg_k} / {avg_d} / {avg_a}",
         "avgCS": avg_cs,
         "avgCSMin": avg_cs_min,
+        "avgDamage": round(c["damageTotal"] / games),
+        "avgVision": round(c["visionTotal"] / games, 1),
+        "avgKP": round(c["kpTotal"] / games),
     })
 
   # Se o histórico não veio, preserva as estatísticas de campeões anteriores
@@ -518,32 +590,69 @@ for s in summoners:
   }
   updated_data.append(player_info)
 
-# Se a chave expirou/é inválida ou nenhum invocador respondeu, NÃO mexe no painel
+# Se a chave expirou/é inválida ou nenhum invocador respondeu, NÃO mexe nos dados
 if AUTH_FAILED or players_ok == 0:
   print("\n❌ A API da Riot recusou a chave ou nenhum invocador respondeu.")
-  print("   O index.html NÃO foi alterado. Gere uma nova chave e atualize o Secret RIOT_API_KEY.")
+  print("   Os dados NÃO foram alterados. Gere uma nova chave e atualize o Secret RIOT_API_KEY.")
   sys.exit(1)
 
 updated_data.sort(key=lambda x: x.get("score", 0), reverse=True)
 
+now_br = datetime.now(TZ_BR) if TZ_BR else datetime.now(timezone.utc)
+today = now_br.strftime("%Y-%m-%d")
+
+
+def write_json_atomic(path, payload):
+  tmp = path + ".tmp"
+  with open(tmp, "w", encoding="utf-8") as f:
+    json.dump(payload, f, ensure_ascii=False, indent=1)
+    f.write("\n")
+  os.replace(tmp, path)
+
+
 try:
-  with open("index.html", "r", encoding="utf-8") as f:
-    html_content = f.read()
+  # 1. Retrato atual (a página lê este arquivo)
+  write_json_atomic("dados.json", {
+      "updatedAt": now_br.isoformat(timespec="seconds"),
+      "ddragonVer": ddragon_ver,
+      "players": updated_data,
+  })
 
-  json_str = json.dumps(updated_data, ensure_ascii=False, indent=2)
-  # lambda: evita que o re.sub interprete barras invertidas do JSON
-  new_html, n = SUMMONERS_RE.subn(
-      lambda m: f"const summoners = {json_str};", html_content, count=1
-  )
-  if n != 1:
-    raise RuntimeError("bloco 'const summoners = [...]' não encontrado no index.html")
+  # 2. Histórico diário (1 retrato por jogador por dia, últimos 90 dias)
+  historico = {"players": {}}
+  try:
+    with open("historico.json", "r", encoding="utf-8") as f:
+      _hist = json.load(f)
+    if isinstance(_hist, dict) and isinstance(_hist.get("players"), dict):
+      historico = _hist
+  except FileNotFoundError:
+    pass
+  except Exception as e:
+    print(f"⚠️ Não foi possível ler o histórico anterior: {e}")
 
-  with open("index.html", "w", encoding="utf-8") as f:
-    f.write(new_html)
+  cutoff = (now_br - timedelta(days=90)).strftime("%Y-%m-%d")
+  for p in updated_data:
+    if p["id"] not in ok_ids:
+      continue  # não grava retrato de quem não atualizou nesta execução
+    entries = historico["players"].setdefault(p["id"], [])
+    snapshot = {
+        "date": today,
+        "solo": {k: p["solo"].get(k) for k in ("tier", "division", "lp")},
+        "flex": {k: p["flex"].get(k) for k in ("tier", "division", "lp")},
+        "score": p.get("score", 0),
+    }
+    entries = [e for e in entries if e.get("date") != today and e.get("date", "") >= cutoff]
+    entries.append(snapshot)
+    entries.sort(key=lambda e: e.get("date", ""))
+    historico["players"][p["id"]] = entries
+  write_json_atomic("historico.json", historico)
+
+  # 3. Cache de PUUIDs atualizado
+  write_json_atomic("puuids.json", puuid_cache)
 
   print("\n==================================================")
   print(f"✅ PAINEL ATUALIZADO COM SUCESSO! ({players_ok}/{len(summoners)} invocadores atualizados)")
   print("==================================================")
 except Exception as e:
-  print(f"\n❌ Erro ao salvar index.html: {e}")
+  print(f"\n❌ Erro ao salvar os dados: {e}")
   sys.exit(1)
