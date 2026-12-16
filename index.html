@@ -94,7 +94,7 @@
 
   .detalhe{max-height:0;overflow:hidden;padding:0 14px;background:rgba(0,0,0,.18);
     transition:max-height .45s ease,padding .45s ease}
-  .jogador.aberto .detalhe{max-height:1400px;padding:14px;border-top:1px solid var(--line)}
+  .jogador.aberto .detalhe{max-height:5600px;padding:14px;border-top:1px solid var(--line)}
   .detalhe h3{font-size:13px;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);margin:14px 0 8px}
   .detalhe h3:first-child{margin-top:0}
   .filas{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -129,6 +129,62 @@
     color:#fff;border:0;border-radius:10px;padding:10px 20px;font:inherit;font-weight:700;cursor:pointer}
   footer{margin-top:34px;text-align:center;color:var(--muted);font-size:12.5px;line-height:1.6}
   .oculto{display:none!important}
+
+  /* Gráficos detalhados estilo OP.GG */
+  .chart-card{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:10px}
+  .chart-title{font-weight:700;font-size:14px;margin-bottom:4px}
+  .chart-sub{color:var(--muted);font-size:12px;margin-bottom:10px}
+  .resumo-recente{display:grid;grid-template-columns:150px 1fr;gap:16px;align-items:center}
+  @media(max-width:560px){.resumo-recente{grid-template-columns:1fr}.donut-wrap{margin:0 auto}}
+  .donut-wrap{width:150px;height:150px;position:relative}
+  .donut{width:150px;height:150px;transform:rotate(-90deg)}
+  .donut circle{fill:none;stroke-width:17}
+  .donut .fundo{stroke:#2A1D5E}
+  .donut .vitorias{stroke:var(--verde);stroke-linecap:round;transition:stroke-dasharray 1s ease}
+  .donut .derrotas{stroke:var(--vermelho);stroke-linecap:round;transition:stroke-dasharray 1s ease}
+  .donut-centro{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+  .donut-centro strong{font-size:27px;line-height:1;color:var(--ouro)}
+  .donut-centro span{color:var(--muted);font-size:12px;margin-top:4px}
+  .stat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  @media(max-width:430px){.stat-grid{grid-template-columns:repeat(2,1fr)}}
+  .stat-tile{background:rgba(14,10,38,.55);border:1px solid rgba(44,31,99,.75);border-radius:11px;padding:10px}
+  .stat-tile .rotulo{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.55px}
+  .stat-tile .valor{font-size:18px;font-weight:800;margin-top:2px}
+  .stat-tile .extra{color:var(--muted);font-size:11.5px}
+  .seq{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+  .seq-dot{width:25px;height:25px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;color:#10131A;animation:entra .45s ease both}
+  .seq-dot.v{background:var(--verde)} .seq-dot.d{background:var(--vermelho);color:#fff}
+  .bar-chart{width:100%;height:auto;display:block;overflow:visible}
+  .chart-bar{animation:entra .5s ease both}
+  .chart-axis{stroke:var(--line);stroke-width:1}
+  .chart-label{fill:var(--muted);font-size:10px;font-family:'Outfit',sans-serif}
+  .hbars{display:flex;flex-direction:column;gap:9px}
+  .hbar-row{display:grid;grid-template-columns:minmax(96px,150px) 1fr 74px;gap:10px;align-items:center;font-size:13px}
+  @media(max-width:520px){.hbar-row{grid-template-columns:minmax(78px,112px) 1fr 62px;gap:7px}}
+  .hbar-label{display:flex;align-items:center;gap:7px;min-width:0;font-weight:600}
+  .hbar-label img{width:25px;height:25px;border-radius:7px;flex:none}
+  .hbar-label span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .hbar-track{height:13px;background:#24165A;border-radius:999px;overflow:hidden}
+  .hbar-fill{height:100%;border-radius:999px;background:linear-gradient(90deg,var(--roxo),var(--magenta),var(--rosa));transform-origin:left;animation:crescer .8s ease both}
+  .hbar-fill.ouro{background:linear-gradient(90deg,#B97A12,var(--ouro))}
+  .hbar-fill.verde{background:linear-gradient(90deg,#159B72,var(--verde))}
+  .hbar-value{text-align:right;font-weight:700;white-space:nowrap}
+  .hbar-value small{display:block;color:var(--muted);font-weight:500;font-size:11px}
+  @keyframes crescer{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+  .score-chart{width:100%;height:auto;display:block}
+  .score-area{fill:rgba(216,15,242,.16)}
+  .score-line{fill:none;stroke:var(--magenta);stroke-width:3;stroke-linejoin:round;stroke-linecap:round;stroke-dasharray:900;animation:desenha 1.4s ease both}
+  .score-dot{fill:var(--ouro);stroke:var(--bg);stroke-width:2}
+  .tabs{display:flex;gap:7px;overflow-x:auto;padding-bottom:8px;scrollbar-width:none}
+  .tabs::-webkit-scrollbar{display:none}
+  .tab{flex:none;background:var(--card);color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:8px 13px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;transition:all .2s ease}
+  .tab:hover{color:var(--texto);border-color:var(--roxo);transform:translateY(-1px)}
+  .tab.ativa{background:linear-gradient(90deg,var(--roxo),var(--magenta));color:#fff;border-color:transparent;box-shadow:0 7px 20px rgba(216,15,242,.25)}
+  .compare-panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:15px;animation:entra .45s ease both}
+  .compare-panel.oculto{display:none}
+  .partida-stats{color:var(--muted);font-size:12.5px;margin-top:2px;line-height:1.45}
+  .partida-stats strong{color:var(--texto)}
+  @media(max-width:560px){.partida{align-items:flex-start;flex-wrap:wrap}.partida .itens{margin-left:108px}.resultado{width:58px}}
 
   /* Animações */
   @keyframes entra{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
@@ -277,18 +333,103 @@ function euNaPartida(p, m) {
     .find(x => (x.name || "").toLowerCase() === nome) || null;
 }
 
+
+const ROTAS = {TOP:"Topo",JUNGLE:"Selva",MIDDLE:"Meio",BOTTOM:"Atirador",UTILITY:"Suporte",
+  SUPPORT:"Suporte",ADC:"Atirador",MID:"Meio",NONE:"Sem rota definida",Invalid:"Sem rota definida"};
+const media = (arr, fn) => arr.length ? arr.reduce((a,x) => a + (fn(x) || 0), 0) / arr.length : 0;
+const numero = (v, casas=1) => Number(v || 0).toLocaleString("pt-BR", {minimumFractionDigits:casas, maximumFractionDigits:casas});
+
+function duracaoMin(m) {
+  if (Number(m.durationMin) > 0) return Number(m.durationMin);
+  const n = parseFloat(String(m.duration || "").replace(",", "."));
+  return Number.isFinite(n) && n > 0 ? n : 1;
+}
+
+/* Normaliza partidas novas (resumo gravado pelo script) e antigas
+   (dados do jogador dentro dos times), para os gráficos funcionarem nos dois. */
+function partidaResumo(p, m) {
+  const eu = euNaPartida(p, m);
+  const statsTime = eu?.teamId === 100 ? m.blueStats : eu?.teamId === 200 ? m.redStats : null;
+  const damage = m.damage ?? eu?.damage ?? 0;
+  const visionScore = m.visionScore ?? eu?.visionScore ?? null;
+  return {
+    ...m,
+    role: m.role || eu?.role || "",
+    damage,
+    damageShare: m.damageShare ?? eu?.damageShare ??
+      (statsTime?.damage ? Math.round((damage / statsTime.damage) * 1000) / 10 : 0),
+    gold: m.gold ?? eu?.gold ?? 0,
+    cs: m.cs ?? eu?.cs ?? 0,
+    csMin: m.csMin ?? eu?.csMin ?? 0,
+    wards: m.wards ?? eu?.wards ?? 0,
+    visionScore,
+    killParticipation: m.killParticipation ?? m.pKillPct ?? eu?.pKillPct ?? 0,
+    durationMin: duracaoMin(m),
+  };
+}
+const recentes = p => (p.history || []).slice(0, 20).map(m => partidaResumo(p, m));
+
+function statsRecentes(p) {
+  const partidas = recentes(p);
+  const wins = partidas.filter(m => m.win).length;
+  const losses = partidas.length - wins;
+  const kills = partidas.reduce((a,m) => a + (m.kills || 0), 0);
+  const deaths = partidas.reduce((a,m) => a + (m.deaths || 0), 0);
+  const assists = partidas.reduce((a,m) => a + (m.assists || 0), 0);
+  const minutos = partidas.reduce((a,m) => a + m.durationMin, 0) || 1;
+  const temVisao = partidas.some(m => m.visionScore !== null && m.visionScore !== undefined);
+  return {
+    partidas, wins, losses,
+    wr: partidas.length ? Math.round((wins / partidas.length) * 100) : 0,
+    kda: deaths ? (kills + assists) / deaths : kills + assists,
+    kdaTexto: `${numero(kills / Math.max(1,partidas.length))} / ${numero(deaths / Math.max(1,partidas.length))} / ${numero(assists / Math.max(1,partidas.length))}`,
+    kp: media(partidas, m => m.killParticipation),
+    dano: media(partidas, m => m.damage),
+    danoShare: media(partidas, m => m.damageShare),
+    csMin: media(partidas, m => m.csMin),
+    visaoMin: temVisao
+      ? partidas.reduce((a,m) => a + (m.visionScore || 0), 0) / minutos
+      : partidas.reduce((a,m) => a + (m.wards || 0), 0) / minutos,
+    visaoRotulo: temVisao ? "Visão/min" : "Wards/min",
+    op: media(partidas, m => m.opScore),
+    wards: media(partidas, m => m.wards),
+  };
+}
+
+function graficoBarras(partidas, valor, formato, maximoFixo=null) {
+  const cronologicas = [...partidas].reverse();
+  if (!cronologicas.length) return `<div class="muted">Sem partidas para montar o gráfico.</div>`;
+  const W = Math.max(340, cronologicas.length * 30), H = 158, base = 132, topo = 18;
+  const maximo = maximoFixo || Math.max(...cronologicas.map(valor), 1);
+  const passo = W / cronologicas.length;
+  const largura = Math.min(20, passo * .62);
+  const barras = cronologicas.map((m,i) => {
+    const v = valor(m) || 0;
+    const h = Math.max(3, (v / maximo) * (base - topo));
+    const x = i * passo + (passo - largura) / 2;
+    return `<rect class="chart-bar" x="${x.toFixed(1)}" y="${(base-h).toFixed(1)}" width="${largura.toFixed(1)}" height="${h.toFixed(1)}" rx="4" fill="${m.win ? "#2EE6A8" : "#FF5C7A"}" style="animation-delay:${(i*.035).toFixed(2)}s"><title>${esc(m.champion)} · ${m.win ? "Vitória" : "Derrota"} · ${esc(formato(v,m))}</title></rect>`;
+  }).join("");
+  return `<svg class="bar-chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Gráfico de barras das últimas ${cronologicas.length} partidas">
+    <line class="chart-axis" x1="0" y1="${base}" x2="${W}" y2="${base}"/>${barras}
+    <text class="chart-label" x="0" y="${H-5}">mais antiga</text>
+    <text class="chart-label" x="${W}" y="${H-5}" text-anchor="end">mais recente</text>
+  </svg>`;
+}
+
+function barrasHorizontais(linhas) {
+  if (!linhas.length) return `<div class="muted">Sem dados suficientes ainda.</div>`;
+  const maximo = Math.max(...linhas.map(l => l.valor), 1);
+  return `<div class="hbars">${linhas.map(l => `
+    <div class="hbar-row">
+      <div class="hbar-label">${l.icone ? `<img src="${l.icone}" alt="" onerror="this.remove()">` : ""}<span title="${esc(l.rotulo)}">${esc(l.rotulo)}</span></div>
+      <div class="hbar-track"><div class="hbar-fill ${l.classe || ""}" style="width:${Math.max(3,(l.valor/maximo)*100).toFixed(1)}%"></div></div>
+      <div class="hbar-value">${esc(l.texto)}${l.extra ? `<small>${esc(l.extra)}</small>` : ""}</div>
+    </div>`).join("")}</div>`;
+}
+
 function premios(players) {
-  const stats = players.map(p => {
-    const partidas = p.history || [];
-    if (!partidas.length) return null;
-    let dano = 0, wards = 0, csMin = 0, op = 0, n = 0;
-    for (const m of partidas) {
-      const eu = euNaPartida(p, m);
-      op += m.opScore || 0; n++;
-      if (eu) { dano += eu.damage || 0; wards += eu.wards || 0; csMin += eu.csMin || 0; }
-    }
-    return { nome: p.gameName, op: op / n, dano: dano / n, wards: wards / n, csMin: csMin / n };
-  }).filter(Boolean);
+  const stats = players.map(p => ({ nome:p.gameName, ...statsRecentes(p) }))
+    .filter(s => s.partidas.length);
   if (!stats.length) return "";
   const melhor = chave => stats.reduce((a, b) => (b[chave] > a[chave] ? b : a));
   const card = (rotulo, s, valor) => `
@@ -319,26 +460,35 @@ function aoVivo(players) {
   return `<h2>🔴 Em partida agora</h2><div class="live-strip">${cards}</div>`;
 }
 
-function sparkline(entradas) {
-  if (!entradas || entradas.length < 2)
-    return `<div class="muted" style="font-size:13.5px">O histórico diário começou agora — o gráfico de evolução aparece com os próximos dias.</div>`;
+function graficoScore(entradasBrutas) {
+  const entradas = [...(entradasBrutas || [])].sort((a,b) => String(a.date).localeCompare(String(b.date)));
+  if (!entradas.length)
+    return `<div class="muted" style="font-size:13.5px">O histórico diário ainda não começou para este jogador.</div>`;
+  if (entradas.length === 1)
+    return `<div class="chart-card"><div class="chart-title">Score atual: <span style="color:var(--ouro)">${fmt(entradas[0].score)}</span></div>
+      <div class="muted" style="font-size:13.5px">Histórico começando hoje (${esc(entradas[0].date.split("-").reverse().join("/"))}) — a curva de evolução aparece conforme os próximos dias forem registrados.</div></div>`;
   const scores = entradas.map(e => e.score || 0);
   const min = Math.min(...scores), max = Math.max(...scores);
   const faixa = Math.max(1, max - min);
-  const W = 320, H = 56, P = 4;
-  const pts = scores.map((s, i) => [
-    P + (i / (scores.length - 1)) * (W - 2 * P),
-    H - P - ((s - min) / faixa) * (H - 2 * P),
+  const W = 640, H = 205, P = 34, base = 172, topo = 28;
+  const pts = scores.map((score,i) => [
+    P + (i / (scores.length - 1)) * (W - 2*P),
+    base - ((score - min) / faixa) * (base - topo),
   ]);
   const linha = pts.map(p => p.map(n => n.toFixed(1)).join(",")).join(" ");
-  const [lx, ly] = pts[pts.length - 1];
-  return `<svg class="spark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">
-      <polyline points="${linha}" fill="none" stroke="#D80FF2" stroke-width="2.5"
-        stroke-linejoin="round" stroke-linecap="round"/>
-      <circle cx="${lx}" cy="${ly}" r="3.5" fill="#F2B035"/>
+  const area = `${P},${base} ${linha} ${W-P},${base}`;
+  const data = e => esc(String(e.date).split("-").reverse().join("/"));
+  return `<div class="chart-card">
+    <svg class="score-chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Evolução do score">
+      <polygon class="score-area" points="${area}"/>
+      <polyline class="score-line" points="${linha}"/>
+      ${pts.map((p,i) => `<circle class="score-dot" cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="4"><title>${data(entradas[i])} · score ${fmt(scores[i])}</title></circle>`).join("")}
+      <text class="chart-label" x="${P}" y="16">máx. ${fmt(max)}</text>
+      <text class="chart-label" x="${W-P}" y="16" text-anchor="end">mín. ${fmt(min)}</text>
+      <text class="chart-label" x="${P}" y="${H-7}">${data(entradas[0])}</text>
+      <text class="chart-label" x="${W-P}" y="${H-7}" text-anchor="end">${data(entradas[entradas.length-1])} · ${fmt(scores[scores.length-1])}</text>
     </svg>
-    <div class="spark-legenda">Score de ${esc(entradas[0].date.split("-").reverse().join("/"))}
-      (${fmt(scores[0])}) até hoje (${fmt(scores[scores.length - 1])})</div>`;
+  </div>`;
 }
 
 function detalhe(p, historico) {
@@ -347,13 +497,70 @@ function detalhe(p, historico) {
     <div class="valor" style="color:${TIER_COR[r?.tier] || TIER_COR.UNRANKED}">${esc(tierTexto(r))}</div>
     <div class="muted" style="font-size:12.5px">${r?.wins || 0}V · ${r?.losses || 0}D${wr !== null ? ` · ${wr}% WR` : ""}</div></div>`;
 
-  const campeoes = (p.allChampions || []).length ? `
-    <h3>Campeões nas últimas partidas</h3>
-    <table><thead><tr><th>Campeão</th><th>Jogos</th><th>WR</th><th>KDA</th><th>CS/min</th></tr></thead>
-    <tbody>${p.allChampions.map(c => `<tr>
-      <td><img src="${champIcon(c.champion)}" alt="" onerror="this.remove()">${esc(c.champion)}</td>
-      <td>${c.games}</td><td>${c.winRate}%</td><td>${esc(c.avgKDA)}</td><td>${c.avgCSMin}</td></tr>`).join("")}
-    </tbody></table>` : "";
+  const st = statsRecentes(p);
+  const circ = 2 * Math.PI * 42;
+  const segV = st.partidas.length ? circ * st.wins / st.partidas.length : 0;
+  const segD = st.partidas.length ? circ * st.losses / st.partidas.length : 0;
+  const tile = (rotulo, valor, extra="") => `<div class="stat-tile"><div class="rotulo">${rotulo}</div><div class="valor">${valor}</div>${extra ? `<div class="extra">${extra}</div>` : ""}</div>`;
+  const resumo = st.partidas.length ? `
+    <h3>Resumo das últimas ${st.partidas.length} partidas</h3>
+    <div class="chart-card"><div class="resumo-recente">
+      <div class="donut-wrap">
+        <svg class="donut" viewBox="0 0 120 120" role="img" aria-label="${st.wins} vitórias e ${st.losses} derrotas">
+          <circle class="fundo" cx="60" cy="60" r="42"/>
+          <circle class="derrotas" cx="60" cy="60" r="42" stroke-dasharray="${segD.toFixed(1)} ${circ.toFixed(1)}" stroke-dashoffset="${(-segV).toFixed(1)}"/>
+          <circle class="vitorias" cx="60" cy="60" r="42" stroke-dasharray="${segV.toFixed(1)} ${circ.toFixed(1)}"/>
+        </svg>
+        <div class="donut-centro"><strong>${st.wr}%</strong><span>${st.wins}V · ${st.losses}D</span></div>
+      </div>
+      <div class="stat-grid">
+        ${tile("KDA médio", numero(st.kda,2), st.kdaTexto)}
+        ${tile("Participação", `${Math.round(st.kp)}%`, "kills + assists")}
+        ${tile("Dano médio", fmt(Math.round(st.dano)), `${numero(st.danoShare)}% do time`)}
+        ${tile("CS/min", numero(st.csMin), "farm médio")}
+        ${tile(st.visaoRotulo, numero(st.visaoMin,2), "média por minuto")}
+        ${tile("opScore", numero(st.op), "média recente")}
+      </div>
+    </div>
+    <div class="chart-sub" style="margin:14px 0 7px">Sequência recente · mais antiga → mais recente</div>
+    <div class="seq">${[...st.partidas].reverse().map((m,i) => `<span class="seq-dot ${m.win ? "v" : "d"}" style="animation-delay:${(i*.035).toFixed(2)}s" title="${esc(m.champion)} · ${m.win ? "Vitória" : "Derrota"} · ${m.kills}/${m.deaths}/${m.assists}">${m.win ? "V" : "D"}</span>`).join("")}</div>
+    </div>
+    <div class="chart-card"><div class="chart-title">opScore por partida</div>
+      <div class="chart-sub">Verde = vitória · vermelho = derrota · passe o mouse/toque para detalhes</div>
+      ${graficoBarras(st.partidas, m => m.opScore || 0, v => `opScore ${numero(v)}`, 10)}
+    </div>
+    <div class="chart-card"><div class="chart-title">Dano em campeões por partida</div>
+      <div class="chart-sub">Participação no dano do time aparece nos detalhes de cada partida</div>
+      ${graficoBarras(st.partidas, m => m.damage || 0, (v,m) => `${fmt(v)} de dano · ${numero(m.damageShare)}% do time`)}
+    </div>` : `<div class="muted">Sem partidas recentes para montar os gráficos.</div>`;
+
+  const campeoesOrdenados = [...(p.allChampions || [])]
+    .sort((a,b) => b.games - a.games || b.winRate - a.winRate).slice(0,8);
+  const campeoes = campeoesOrdenados.length ? `
+    <h3>Campeões mais jogados</h3>
+    <div class="chart-card">${barrasHorizontais(campeoesOrdenados.map(c => ({
+      rotulo:c.champion, icone:champIcon(c.champion), valor:c.games,
+      texto:`${c.games} jogo${c.games === 1 ? "" : "s"}`,
+      extra:`${c.winRate}% WR · KDA ${c.avgKDA}`,
+      classe:c.winRate >= 50 ? "verde" : "",
+    })))}</div>` : "";
+
+  const rotasMap = new Map();
+  for (const m of st.partidas) {
+    if (!m.role || m.role === "NONE" || m.role === "Invalid") continue;
+    const atual = rotasMap.get(m.role) || {role:m.role,games:0,wins:0};
+    atual.games++; if (m.win) atual.wins++;
+    rotasMap.set(m.role, atual);
+  }
+  const rotas = [...rotasMap.values()].sort((a,b) => b.games - a.games);
+  const rotasHtml = `<h3>Rotas nas partidas recentes</h3><div class="chart-card">${
+    rotas.length ? barrasHorizontais(rotas.map(r => ({
+      rotulo:ROTAS[r.role] || r.role, valor:r.games,
+      texto:`${r.games} jogo${r.games === 1 ? "" : "s"}`,
+      extra:`${Math.round((r.wins/r.games)*100)}% WR`,
+      classe:r.wins/r.games >= .5 ? "verde" : "",
+    }))) : `<div class="muted" style="font-size:13.5px">As rotas aparecem após a próxima atualização automática, quando o histórico de 20 partidas for coletado.</div>`
+  }</div>`;
 
   const maestria = (p.mastery?.list || []).slice(0, 5);
   const maestriaHtml = maestria.length ? `
@@ -363,23 +570,34 @@ function detalhe(p, historico) {
       <td class="muted">Nv. ${m.level}</td><td>${fmt(m.points)} pts</td></tr>`).join("")}
     </tbody></table>` : "";
 
-  const partidas = (p.history || []).map(m => `
+  const partidas = st.partidas.slice(0,10).map(m => `
     <div class="partida">
       <img class="champ" src="${champIcon(m.champion)}" alt="${esc(m.champion)}" onerror="this.remove()">
       <div class="resultado ${m.win ? "v" : "d"}">${m.win ? "VITÓRIA" : "DERROTA"}</div>
-      <div class="info"><strong>${m.kills}/${m.deaths}/${m.assists}</strong>
-        <span class="muted">· ${esc(m.type)} · ${esc(m.time)} · ${esc(m.duration)} · opScore ${m.opScore}</span></div>
+      <div class="info"><strong>${esc(m.champion)} · ${m.kills}/${m.deaths}/${m.assists}</strong>
+        <span class="muted">· ${esc(m.type)} · ${esc(m.time)} · ${esc(m.duration)}</span>
+        <div class="partida-stats">
+          <strong>${Math.round(m.killParticipation)}%</strong> KP ·
+          <strong>${fmt(m.damage)}</strong> dano (${numero(m.damageShare)}% do time) ·
+          <strong>${numero(m.csMin)}</strong> CS/min ·
+          <strong>${m.visionScore ?? m.wards ?? 0}</strong> ${m.visionScore !== null && m.visionScore !== undefined ? "visão" : "wards"} ·
+          opScore <strong>${numero(m.opScore)}</strong>${m.role && ROTAS[m.role] ? ` · ${esc(ROTAS[m.role])}` : ""}
+        </div>
+      </div>
       <div class="itens">${(m.items || []).filter(i => i > 0)
         .map(i => `<img src="${itemIcon(i)}" alt="" onerror="this.remove()">`).join("")}</div>
     </div>`).join("");
 
   return `<div class="detalhe">
-    <h3>Evolução do score</h3>
-    ${sparkline(historico.players?.[p.id])}
+    ${resumo}
+    ${campeoes}
+    ${rotasHtml}
+    <h3>Evolução do score / LP</h3>
+    ${graficoScore(historico.players?.[p.id])}
     <h3>Filas ranqueadas</h3>
     <div class="filas">${fila("Solo/Duo", p.solo, wrSolo)}${fila("Flex", p.flex, wrFlex)}</div>
-    ${campeoes}${maestriaHtml}
-    ${partidas ? `<h3>Últimas partidas</h3>${partidas}` : ""}
+    ${maestriaHtml}
+    ${partidas ? `<h3>Últimas ${Math.min(10, st.partidas.length)} partidas</h3>${partidas}` : ""}
   </div>`;
 }
 
@@ -420,6 +638,40 @@ function ranking(players, historico) {
     </article>`;
   }).join("");
   return `<h2>🏆 Ranking do grupo</h2>${cards}`;
+}
+
+
+function comparativo(players) {
+  const dados = players.map(p => {
+    const st = statsRecentes(p);
+    return {nome:p.gameName, icone:p.iconUrl, score:p.score || 0, wr:st.wr, kda:st.kda, dano:st.dano, jogos:st.partidas.length};
+  });
+  const metricas = [
+    ["score","Score",d => d.score,d => fmt(d.score),"ouro"],
+    ["wr","Winrate recente",d => d.wr,d => `${d.wr}%`,"verde"],
+    ["kda","KDA médio",d => d.kda,d => numero(d.kda,2),""],
+    ["dano","Dano médio",d => d.dano,d => fmt(Math.round(d.dano)),""],
+  ];
+  const botoes = metricas.map(([id,rotulo],i) =>
+    `<button class="tab ${i===0 ? "ativa" : ""}" onclick="trocarComparativo(this,'${id}')">${rotulo}</button>`).join("");
+  const paineis = metricas.map(([id,rotulo,valor,texto,classe],i) => {
+    const linhas = [...dados].sort((a,b) => valor(b)-valor(a)).map(d => ({
+      rotulo:d.nome, icone:d.icone, valor:valor(d), texto:texto(d),
+      extra:id === "score" ? "" : `${d.jogos} partidas`, classe,
+    }));
+    return `<div class="compare-panel ${i===0 ? "" : "oculto"}" data-compare="${id}">
+      <div class="chart-title">${rotulo} — comparação do grupo</div>
+      <div class="chart-sub">${id === "score" ? "Score atual de tier, divisão e LP" : "Calculado nas partidas recentes coletadas"}</div>
+      ${barrasHorizontais(linhas)}
+    </div>`;
+  }).join("");
+  return `<h2>📊 Comparação do grupo</h2><div class="tabs">${botoes}</div>${paineis}`;
+}
+
+function trocarComparativo(botao, id) {
+  document.querySelectorAll(".tab").forEach(b => b.classList.toggle("ativa", b === botao));
+  document.querySelectorAll("[data-compare]").forEach(p =>
+    p.classList.toggle("oculto", p.dataset.compare !== id));
 }
 
 function confrontos(players) {
@@ -471,7 +723,7 @@ function alternar(botao) {
     DD = dados.ddragonVer || players[0].ddragonVer || DD;
     mostrarAtualizado(dados.updatedAt);
     conteudo.innerHTML =
-      aoVivo(players) + premios(players) + ranking(players, historico) + confrontos(players);
+      aoVivo(players) + premios(players) + ranking(players, historico) + comparativo(players) + confrontos(players);
   } catch (e) {
     conteudo.innerHTML = `<div class="estado">
       Não consegui carregar os dados do ranking agora.<br>

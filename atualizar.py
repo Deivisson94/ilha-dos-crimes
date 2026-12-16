@@ -280,13 +280,15 @@ for s in summoners:
               "list": m_list,
           }
 
-      # 3. HISTÓRICO DE PARTIDAS (5 recentes para poupar a API)
-      matches_url = f"https://americas.api.riotgames.com/lol/match/v5/matches/by-puuid/{puuid}/ids?start=0&count=5"
+      # 3. HISTÓRICO DE PARTIDAS (20 recentes; detalhe dos times só nas 5 primeiras)
+      matches_url = f"https://americas.api.riotgames.com/lol/match/v5/matches/by-puuid/{puuid}/ids?start=0&count=20"
       res_matches = riot_get(matches_url)
 
       if res_matches.status_code == 200:
-        history_fetched = True
         match_ids = res_matches.json()
+        # Lista vazia é um resultado válido; se houver IDs mas todos os
+        # detalhes falharem, preservamos o histórico anterior.
+        history_fetched = len(match_ids) == 0
 
         for m_id in match_ids:
           m_url = f"https://americas.api.riotgames.com/lol/match/v5/matches/{m_id}"
@@ -321,19 +323,21 @@ for s in summoners:
               q_type = "Normal / Outro"
 
             blue_team, red_team = [], []
-            blue_kills, blue_gold, blue_damage, blue_wards, blue_cs = (
-                0, 0, 0, 0, 0,
-            )
-            red_kills, red_gold, red_damage, red_wards, red_cs = 0, 0, 0, 0, 0
+            blue_kills = blue_gold = blue_damage = blue_wards = blue_cs = 0
+            red_kills = red_gold = red_damage = red_wards = red_cs = 0
+            blue_vision = red_vision = 0
             target_player = None
 
             for p in info.get("participants", []):
               t_id = p.get("teamId", 100)
               k_val = p.get("kills", 0)
+              dmg_val = p.get("totalDamageDealtToChampions", 0)
               if t_id == 100:
                 blue_kills += k_val
+                blue_damage += dmg_val
               else:
                 red_kills += k_val
+                red_damage += dmg_val
 
             for p in info.get("participants", []):
               p_puuid = p.get("puuid")
@@ -347,6 +351,8 @@ for s in summoners:
               damage_taken = p.get("totalDamageTaken", 0)
               gold = p.get("goldEarned", 0)
               wards = p.get("wardsPlaced", 0)
+              vision_score = p.get("visionScore", 0)
+              role = p.get("teamPosition") or p.get("individualPosition") or ""
               cs = p.get("totalMinionsKilled", 0) + p.get(
                   "neutralMinionsKilled", 0
               )
@@ -365,6 +371,12 @@ for s in summoners:
                   (kills + assists) / deaths if deaths > 0 else (kills + assists)
               )
               op_score = round(min(10.0, max(2.0, 3.0 + kda_val * 1.2)), 1)
+              tot_team_damage = blue_damage if team_id == 100 else red_damage
+              damage_share = (
+                  round((damage / tot_team_damage) * 100, 1)
+                  if tot_team_damage > 0
+                  else 0
+              )
 
               player_dict = {
                   "name": p.get("riotIdGameName", p.get("summonerName", "P1")),
@@ -378,6 +390,9 @@ for s in summoners:
                   "damageTaken": damage_taken,
                   "gold": gold,
                   "wards": wards,
+                  "visionScore": vision_score,
+                  "role": role,
+                  "damageShare": damage_share,
                   "cs": cs,
                   "csMin": cs_min,
                   "items": items,
@@ -391,14 +406,14 @@ for s in summoners:
               if team_id == 100:
                 blue_team.append(player_dict)
                 blue_gold += gold
-                blue_damage += damage
                 blue_wards += wards
+                blue_vision += vision_score
                 blue_cs += cs
               else:
                 red_team.append(player_dict)
                 red_gold += gold
-                red_damage += damage
                 red_wards += wards
+                red_vision += vision_score
                 red_cs += cs
 
               if p_puuid == puuid:
@@ -417,6 +432,8 @@ for s in summoners:
                     "csTotal": 0,
                     "durationTotal": 0,
                     "damageTotal": 0,
+                    "visionTotal": 0,
+                    "kpTotal": 0,
                 }
               champ_stats[c_name]["games"] += 1
               if target_player["win"]:
@@ -427,39 +444,62 @@ for s in summoners:
               champ_stats[c_name]["csTotal"] += target_player["cs"]
               champ_stats[c_name]["durationTotal"] += duration_min
               champ_stats[c_name]["damageTotal"] += target_player["damage"]
+              champ_stats[c_name]["visionTotal"] += target_player["visionScore"]
+              champ_stats[c_name]["kpTotal"] += target_player["pKillPct"]
 
-              new_history.append({
+              match_summary = {
                   "matchId": m_id,
+                  "timestamp": int(info.get("gameCreation", 0)),
+                  "queueId": q_id,
                   "queueCategory": queue_category,
                   "seasonYear": match_year,
                   "champion": target_player["champion"],
+                  "role": target_player["role"],
                   "kills": target_player["kills"],
                   "deaths": target_player["deaths"],
                   "assists": target_player["assists"],
                   "pKillPct": target_player["pKillPct"],
+                  "killParticipation": target_player["pKillPct"],
+                  "damage": target_player["damage"],
+                  "damageShare": target_player["damageShare"],
+                  "gold": target_player["gold"],
+                  "wards": target_player["wards"],
+                  "visionScore": target_player["visionScore"],
+                  "cs": target_player["cs"],
+                  "csMin": target_player["csMin"],
                   "win": target_player["win"],
                   "type": q_type,
                   "time": match_dt.strftime("%d/%m %H:%M"),
                   "duration": f"{int(duration_min)}m",
+                  "durationMin": duration_min,
                   "items": target_player["items"],
                   "opScore": target_player["opScore"],
-                  "blueTeam": blue_team,
-                  "redTeam": red_team,
-                  "blueStats": {
-                      "kills": blue_kills,
-                      "gold": blue_gold,
-                      "damage": blue_damage,
-                      "wards": blue_wards,
-                      "cs": blue_cs,
-                  },
-                  "redStats": {
-                      "kills": red_kills,
-                      "gold": red_gold,
-                      "damage": red_damage,
-                      "wards": red_wards,
-                      "cs": red_cs,
-                  },
-              })
+              }
+              # Times completos só nas 5 partidas mais recentes: mantém os
+              # confrontos do grupo sem inflar o dados.json com 20x10 jogadores.
+              if len(new_history) < 5:
+                match_summary.update({
+                    "blueTeam": blue_team,
+                    "redTeam": red_team,
+                    "blueStats": {
+                        "kills": blue_kills,
+                        "gold": blue_gold,
+                        "damage": blue_damage,
+                        "wards": blue_wards,
+                        "visionScore": blue_vision,
+                        "cs": blue_cs,
+                    },
+                    "redStats": {
+                        "kills": red_kills,
+                        "gold": red_gold,
+                        "damage": red_damage,
+                        "wards": red_wards,
+                        "visionScore": red_vision,
+                        "cs": red_cs,
+                    },
+                })
+              new_history.append(match_summary)
+              history_fetched = True
     else:
       _status = res_acc.status_code if res_acc is not None else "sem PUUID"
       print(f"  ⚠️ Conta não encontrada/erro (HTTP {_status}).")
@@ -517,6 +557,9 @@ for s in summoners:
         "avgKDA": f"{avg_k} / {avg_d} / {avg_a}",
         "avgCS": avg_cs,
         "avgCSMin": avg_cs_min,
+        "avgDamage": round(c["damageTotal"] / games),
+        "avgVision": round(c["visionTotal"] / games, 1),
+        "avgKP": round(c["kpTotal"] / games),
     })
 
   # Se o histórico não veio, preserva as estatísticas de campeões anteriores
