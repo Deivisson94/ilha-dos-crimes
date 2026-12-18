@@ -28,6 +28,20 @@
      "lp": 59
     },
     "score": 7423
+   },
+   {
+    "date": "2026-12-18",
+    "solo": {
+     "tier": "DIAMOND",
+     "division": "I",
+     "lp": 23
+    },
+    "flex": {
+     "tier": "EMERALD",
+     "division": "II",
+     "lp": 59
+    },
+    "score": 7423
    }
   ],
   "10": [
@@ -47,6 +61,20 @@
    },
    {
     "date": "2026-12-17",
+    "solo": {
+     "tier": "EMERALD",
+     "division": "III",
+     "lp": 22
+    },
+    "flex": {
+     "tier": "GOLD",
+     "division": "IV",
+     "lp": 79
+    },
+    "score": 6222
+   },
+   {
+    "date": "2026-12-18",
     "solo": {
      "tier": "EMERALD",
      "division": "III",
@@ -88,6 +116,20 @@
      "lp": 19
     },
     "score": 5373
+   },
+   {
+    "date": "2026-12-18",
+    "solo": {
+     "tier": "PLATINUM",
+     "division": "II",
+     "lp": 73
+    },
+    "flex": {
+     "tier": "PLATINUM",
+     "division": "IV",
+     "lp": 19
+    },
+    "score": 5373
    }
   ],
   "7": [
@@ -107,6 +149,20 @@
    },
    {
     "date": "2026-12-17",
+    "solo": {
+     "tier": "PLATINUM",
+     "division": "IV",
+     "lp": 71
+    },
+    "flex": {
+     "tier": "PLATINUM",
+     "division": "II",
+     "lp": 72
+    },
+    "score": 5171
+   },
+   {
+    "date": "2026-12-18",
     "solo": {
      "tier": "PLATINUM",
      "division": "IV",
@@ -148,6 +204,20 @@
      "lp": 90
     },
     "score": 4393
+   },
+   {
+    "date": "2026-12-18",
+    "solo": {
+     "tier": "GOLD",
+     "division": "II",
+     "lp": 70
+    },
+    "flex": {
+     "tier": "SILVER",
+     "division": "II",
+     "lp": 90
+    },
+    "score": 4370
    }
   ],
   "8": [
@@ -167,6 +237,20 @@
    },
    {
     "date": "2026-12-17",
+    "solo": {
+     "tier": "GOLD",
+     "division": "III",
+     "lp": 5
+    },
+    "flex": {
+     "tier": "EMERALD",
+     "division": "IV",
+     "lp": 0
+    },
+    "score": 4205
+   },
+   {
+    "date": "2026-12-18",
     "solo": {
      "tier": "GOLD",
      "division": "III",
@@ -208,6 +292,20 @@
      "lp": 55
     },
     "score": 3389
+   },
+   {
+    "date": "2026-12-18",
+    "solo": {
+     "tier": "SILVER",
+     "division": "II",
+     "lp": 89
+    },
+    "flex": {
+     "tier": "BRONZE",
+     "division": "III",
+     "lp": 55
+    },
+    "score": 3389
    }
   ],
   "4": [
@@ -227,6 +325,20 @@
    },
    {
     "date": "2026-12-17",
+    "solo": {
+     "tier": "SILVER",
+     "division": "II",
+     "lp": 5
+    },
+    "flex": {
+     "tier": "BRONZE",
+     "division": "IV",
+     "lp": 20
+    },
+    "score": 3305
+   },
+   {
+    "date": "2026-12-18",
     "solo": {
      "tier": "SILVER",
      "division": "II",
@@ -268,6 +380,20 @@
      "lp": 35
     },
     "score": 3327
+   },
+   {
+    "date": "2026-12-18",
+    "solo": {
+     "tier": "SILVER",
+     "division": "II",
+     "lp": 27
+    },
+    "flex": {
+     "tier": "BRONZE",
+     "division": "III",
+     "lp": 35
+    },
+    "score": 3327
    }
   ],
   "3": [
@@ -287,6 +413,20 @@
    },
    {
     "date": "2026-12-17",
+    "solo": {
+     "tier": "SILVER",
+     "division": "IV",
+     "lp": 78
+    },
+    "flex": {
+     "tier": "IRON",
+     "division": "I",
+     "lp": 70
+    },
+    "score": 3178
+   },
+   {
+    "date": "2026-12-18",
     "solo": {
      "tier": "SILVER",
      "division": "IV",
