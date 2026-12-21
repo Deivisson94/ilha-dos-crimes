@@ -73,6 +73,11 @@ def riot_get(url, timeout=10):
     break
   if res is not None and res.status_code in (401, 403):
     AUTH_FAILED = True
+  if res is not None and res.status_code != 200:
+    _path = url.split("?")[0]
+    _parts = _path.split("/")
+    _endpoint = "/".join(_parts[:6]) if len(_parts) > 6 else _path
+    print(f"  ⚠️ HTTP {res.status_code} em {_endpoint} :: {res.text[:200]}")
   time.sleep(CALL_DELAY)
   return res
 
