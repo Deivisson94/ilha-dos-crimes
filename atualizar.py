@@ -204,8 +204,11 @@ for s in summoners:
   history_fetched = False
 
   try:
-    puuid = puuid_cache.get(s["id"])
-    puuid_from_cache = bool(puuid)
+    # Sempre resolver o PUUID pela conta: PUUID é vinculado à aplicação da
+    # chave que o gerou; reusar cache de uma chave antiga gera HTTP 400
+    # "Exception decrypting" quando a chave troca.
+    puuid = None
+    puuid_from_cache = False
     res_acc = None
     if not puuid:
       acc_url = f"https://americas.api.riotgames.com/riot/account/v1/accounts/by-riot-id/{encoded_name}/{encoded_tag}"
