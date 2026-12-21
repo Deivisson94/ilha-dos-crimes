@@ -206,14 +206,14 @@
     "solo": {
      "tier": "PLATINUM",
      "division": "II",
-     "lp": 55
+     "lp": 49
     },
     "flex": {
      "tier": "PLATINUM",
      "division": "IV",
-     "lp": 19
+     "lp": 38
     },
-    "score": 5355
+    "score": 5349
    }
   ],
   "7": [
@@ -571,7 +571,7 @@
     "flex": {
      "tier": "BRONZE",
      "division": "IV",
-     "lp": 20
+     "lp": 39
     },
     "score": 3305
    }
