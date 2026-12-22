@@ -47,6 +47,24 @@
     border-radius:999px;padding:7px 14px;font-size:13px;font-weight:700;
     transition:transform .2s ease,box-shadow .2s ease}
   .btn-atualizar:hover{transform:translateY(-2px);box-shadow:0 8px 22px rgba(216,15,242,.35)}
+  /* Fundo em rodízio: splash do campeão principal do 1º, 2º, 3º, MVP... */
+  .fundo-splash{position:fixed;inset:0;z-index:-2;background-size:cover;
+    background-position:center 18%;opacity:0;transition:opacity 1.4s ease;
+    filter:saturate(1.15)}
+  .fundo-splash.ativo{opacity:.55}
+  .fundo-veu{position:fixed;inset:0;z-index:-1;pointer-events:none;
+    background:
+      radial-gradient(900px 500px at 80% -10%, rgba(128,15,242,.28), transparent 60%),
+      radial-gradient(700px 420px at 0% 110%, rgba(216,15,242,.16), transparent 60%),
+      linear-gradient(180deg, rgba(14,10,38,.78), rgba(14,10,38,.93) 55%, rgba(14,10,38,.97))}
+  .fundo-rotulo{position:fixed;left:14px;bottom:14px;z-index:5;font-size:12.5px;
+    color:var(--texto);background:rgba(14,10,38,.72);border:1px solid rgba(242,99,218,.35);
+    border-radius:999px;padding:6px 12px;backdrop-filter:blur(6px);
+    opacity:0;transition:opacity .8s ease;pointer-events:none;max-width:calc(100vw - 28px)}
+  .fundo-rotulo.visivel{opacity:1}
+  @media (prefers-reduced-motion: reduce){
+    .fundo-splash{transition:none}
+  }
   h2{font-size:17px;font-weight:700;margin:26px 0 12px;display:flex;align-items:center;gap:8px}
   h2::after{content:"";flex:1;height:1px;background:var(--line)}
 
@@ -228,6 +246,10 @@
 </style>
 </head>
 <body>
+<div id="fundo-a" class="fundo-splash"></div>
+<div id="fundo-b" class="fundo-splash"></div>
+<div class="fundo-veu"></div>
+<div id="fundo-rotulo" class="fundo-rotulo"></div>
 <div class="wrap">
   <header>
     <img src="logo.png" alt="Ilha dos Crimes">
@@ -720,6 +742,62 @@ function alternar(botao) {
   botao.setAttribute("aria-expanded", aberto);
 }
 
+/* ===== Fundo em rodízio =====
+   Splash do campeão principal (mais jogado nas últimas partidas; na falta,
+   maior maestria) do 1º, 2º e 3º colocados, do MVP, do maior dano, do rei
+   das wards e do rei do CS — trocando a cada 8 segundos com crossfade. */
+let fundoTimer = null;
+function campeaoPrincipal(p) {
+  return (p.topChampions && p.topChampions[0] && p.topChampions[0].champion)
+      || (p.mastery && p.mastery.list && p.mastery.list[0] && p.mastery.list[0].champion)
+      || (p.history && p.history[0] && p.history[0].champion) || null;
+}
+function iniciarFundo(players) {
+  const ordenados = [...players].sort((a, b) => (b.score || 0) - (a.score || 0));
+  const slides = [];
+  ordenados.slice(0, 3).forEach((p, i) => {
+    const champ = campeaoPrincipal(p);
+    if (champ) slides.push({ champ, rotulo: `🏆 ${i + 1}º lugar · ${p.gameName} · ${champ}` });
+  });
+  const stats = players.map(p => ({ p, nome: p.gameName, ...statsRecentes(p) }))
+    .filter(x => x.partidas.length);
+  if (stats.length) {
+    const melhor = chave => stats.reduce((a, b) => (b[chave] > a[chave] ? b : a));
+    [["⭐ MVP do grupo", "op"], ["💥 Maior dano médio", "dano"],
+     ["👁️ Rei das wards", "wards"], ["🌾 Rei do CS", "csMin"]].forEach(([titulo, chave]) => {
+      const vencedor = melhor(chave);
+      const champ = campeaoPrincipal(vencedor.p);
+      if (champ) slides.push({ champ, rotulo: `${titulo} · ${vencedor.nome} · ${champ}` });
+    });
+  }
+  // sem repetir o mesmo campeão duas vezes seguidas
+  const limpos = slides.filter((sl, i) => i === 0 || sl.champ !== slides[i - 1].champ);
+  if (!limpos.length) return;
+  const camadas = [document.getElementById("fundo-a"), document.getElementById("fundo-b")];
+  const rotulo = document.getElementById("fundo-rotulo");
+  const splash = champ =>
+    `https://ddragon.leagueoflegends.com/cdn/img/champion/splash/${champ}_0.jpg`;
+  limpos.forEach(sl => { const img = new Image(); img.src = splash(sl.champ); });
+  let atual = 0, camadaAtiva = 0;
+  const mostrar = () => {
+    const sl = limpos[atual % limpos.length];
+    const proxima = camadas[1 - camadaAtiva];
+    proxima.style.backgroundImage = `url("${splash(sl.champ)}")`;
+    proxima.classList.add("ativo");
+    camadas[camadaAtiva].classList.remove("ativo");
+    camadaAtiva = 1 - camadaAtiva;
+    rotulo.textContent = sl.rotulo;
+    rotulo.classList.add("visivel");
+    atual += 1;
+  };
+  mostrar();
+  if (fundoTimer) clearInterval(fundoTimer);
+  const semMovimento = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (limpos.length > 1 && !semMovimento) {
+    fundoTimer = setInterval(() => { if (!document.hidden) mostrar(); }, 8000);
+  }
+}
+
 async function renderizar() {
   const conteudo = document.getElementById("conteudo");
   try {
@@ -730,6 +808,7 @@ async function renderizar() {
     mostrarAtualizado(dados.updatedAt);
     conteudo.innerHTML =
       aoVivo(players) + premios(players) + ranking(players, historico) + comparativo(players) + confrontos(players);
+    iniciarFundo(players);
   } catch (e) {
     conteudo.innerHTML = `<div class="estado">
       Não consegui carregar os dados do ranking agora.<br>
