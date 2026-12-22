@@ -108,6 +108,43 @@ except FileNotFoundError:
 except Exception as e:
   print(f"⚠️ Não foi possível ler o cache de PUUIDs: {e}")
 
+# Cache de partidas: partida encerrada nunca muda, então o resumo de cada
+# partida já buscada é guardado e reusado. É o que mais acelera a execução:
+# sem cache são 200 chamadas de detalhe (20 partidas x 10 jogadores);
+# com cache, só as partidas novas são buscadas.
+match_cache = {}
+match_cache_used = set()
+try:
+  with open("partidas-cache.json", "r", encoding="utf-8") as f:
+    _mc = json.load(f)
+  if isinstance(_mc, dict):
+    match_cache = _mc
+except FileNotFoundError:
+  pass
+except Exception as e:
+  print(f"⚠️ Não foi possível ler o cache de partidas: {e}")
+
+
+def accum_champ(champ_stats, summary):
+  """Acumula as estatísticas por campeão a partir do resumo da partida."""
+  c_name = summary["champion"]
+  st = champ_stats.setdefault(c_name, {
+      "champion": c_name, "games": 0, "wins": 0, "kills": 0, "deaths": 0,
+      "assists": 0, "csTotal": 0, "durationTotal": 0, "damageTotal": 0,
+      "visionTotal": 0, "kpTotal": 0,
+  })
+  st["games"] += 1
+  if summary["win"]:
+    st["wins"] += 1
+  st["kills"] += summary["kills"]
+  st["deaths"] += summary["deaths"]
+  st["assists"] += summary["assists"]
+  st["csTotal"] += summary["cs"]
+  st["durationTotal"] += summary["durationMin"]
+  st["damageTotal"] += summary["damage"]
+  st["visionTotal"] += summary["visionScore"]
+  st["kpTotal"] += summary["killParticipation"]
+
 # Pega SEMPRE a versão mais recente do DataDragon
 try:
   versions = requests.get(
@@ -299,6 +336,14 @@ for s in summoners:
         history_fetched = len(match_ids) == 0
 
         for m_id in match_ids:
+          _ckey = f"{m_id}:{puuid}"
+          _cached = match_cache.get(_ckey)
+          if _cached and (len(new_history) >= 5 or "blueTeam" in _cached):
+            match_cache_used.add(_ckey)
+            accum_champ(champ_stats, _cached)
+            new_history.append(_cached)
+            history_fetched = True
+            continue
           m_url = f"https://americas.api.riotgames.com/lol/match/v5/matches/{m_id}"
           res_m = riot_get(m_url)
 
@@ -428,33 +473,6 @@ for s in summoners:
                 target_player = player_dict
 
             if target_player:
-              c_name = target_player["champion"]
-              if c_name not in champ_stats:
-                champ_stats[c_name] = {
-                    "champion": c_name,
-                    "games": 0,
-                    "wins": 0,
-                    "kills": 0,
-                    "deaths": 0,
-                    "assists": 0,
-                    "csTotal": 0,
-                    "durationTotal": 0,
-                    "damageTotal": 0,
-                    "visionTotal": 0,
-                    "kpTotal": 0,
-                }
-              champ_stats[c_name]["games"] += 1
-              if target_player["win"]:
-                champ_stats[c_name]["wins"] += 1
-              champ_stats[c_name]["kills"] += target_player["kills"]
-              champ_stats[c_name]["deaths"] += target_player["deaths"]
-              champ_stats[c_name]["assists"] += target_player["assists"]
-              champ_stats[c_name]["csTotal"] += target_player["cs"]
-              champ_stats[c_name]["durationTotal"] += duration_min
-              champ_stats[c_name]["damageTotal"] += target_player["damage"]
-              champ_stats[c_name]["visionTotal"] += target_player["visionScore"]
-              champ_stats[c_name]["kpTotal"] += target_player["pKillPct"]
-
               match_summary = {
                   "matchId": m_id,
                   "timestamp": int(info.get("gameCreation", 0)),
@@ -506,6 +524,9 @@ for s in summoners:
                         "cs": red_cs,
                     },
                 })
+              accum_champ(champ_stats, match_summary)
+              match_cache[_ckey] = match_summary
+              match_cache_used.add(_ckey)
               new_history.append(match_summary)
               history_fetched = True
     else:
@@ -657,6 +678,11 @@ try:
 
   # 3. Cache de PUUIDs atualizado
   write_json_atomic("puuids.json", puuid_cache)
+
+  # 4. Cache de partidas (só as usadas nesta execução; o resto é podado)
+  write_json_atomic("partidas-cache.json", {
+      k: match_cache[k] for k in match_cache_used if k in match_cache
+  })
 
   print("\n==================================================")
   print(f"✅ PAINEL ATUALIZADO COM SUCESSO! ({players_ok}/{len(summoners)} invocadores atualizados)")

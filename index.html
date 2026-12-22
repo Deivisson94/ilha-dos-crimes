@@ -42,6 +42,11 @@
   .atualizado .dot{width:8px;height:8px;border-radius:50%;background:var(--verde)}
   .atualizado.velho .dot{background:var(--ouro)}
   .atualizado strong{color:var(--texto);font-weight:600}
+  .btn-atualizar{display:inline-flex;align-items:center;gap:6px;margin:14px 0 20px 8px;
+    background:linear-gradient(90deg,var(--roxo),var(--magenta));color:#fff;text-decoration:none;
+    border-radius:999px;padding:7px 14px;font-size:13px;font-weight:700;
+    transition:transform .2s ease,box-shadow .2s ease}
+  .btn-atualizar:hover{transform:translateY(-2px);box-shadow:0 8px 22px rgba(216,15,242,.35)}
   h2{font-size:17px;font-weight:700;margin:26px 0 12px;display:flex;align-items:center;gap:8px}
   h2::after{content:"";flex:1;height:1px;background:var(--line)}
 
@@ -233,6 +238,7 @@
   </header>
 
   <div id="atualizado" class="atualizado oculto"><span class="dot"></span><span id="atualizado-texto"></span></div>
+  <a id="btn-atualizar" class="btn-atualizar" href="https://github.com/Deivisson94/ilha-dos-crimes/actions/workflows/atualizar.yml" target="_blank" rel="noopener" title="Abre o GitHub Actions: clique em Run workflow para forçar uma atualização agora">🔄 Atualizar agora</a>
 
   <main id="conteudo">
     <div class="estado" id="carregando">Carregando o ranking…</div>
@@ -714,7 +720,7 @@ function alternar(botao) {
   botao.setAttribute("aria-expanded", aberto);
 }
 
-(async () => {
+async function renderizar() {
   const conteudo = document.getElementById("conteudo");
   try {
     const { dados, historico } = await carregar();
@@ -730,7 +736,16 @@ function alternar(botao) {
       <span style="font-size:13px">Se o painel acabou de atualizar, espera um minutinho e tenta de novo.</span><br>
       <button onclick="location.reload()">Tentar de novo</button></div>`;
   }
-})();
+}
+renderizar();
+// Com a página aberta, busca dados novos a cada 5 minutos sem recarregar
+// (na prévia local, com dados embutidos, não faz sentido).
+if (!window.__DADOS__) {
+  setInterval(() => { if (!document.hidden) renderizar(); }, 5 * 60 * 1000);
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) renderizar();
+  });
+}
 </script>
 </body>
 </html>
