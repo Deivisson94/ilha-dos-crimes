@@ -43,7 +43,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
-          git add dados.json historico.json puuids.json
+          git add dados.json historico.json puuids.json partidas-cache.json
           if git diff --cached --quiet; then
             echo "Nenhuma alteração para salvar."
             exit 0
