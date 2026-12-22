@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-21T23:10:32-03:00",
+ "updatedAt": "2026-12-21T23:12:33-03:00",
  "ddragonVer": "16.24.1",
  "players": [
   {
@@ -3041,7 +3041,7 @@
      "gameMode": "KIWI",
      "gameType": "MATCHED",
      "queueId": 2400,
-     "gameTimeFormatted": "0m 57s",
+     "gameTimeFormatted": "3m 28s",
      "participants": [
       {
        "riotId": "rize#mari",
@@ -11240,7 +11240,7 @@
      "gameMode": "CLASSIC",
      "gameType": "MATCHED",
      "queueId": 420,
-     "gameTimeFormatted": "8m 58s",
+     "gameTimeFormatted": "13m 29s",
      "participants": [
       {
        "riotId": "luquinhasdocorre#kat",
