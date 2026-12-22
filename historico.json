@@ -248,14 +248,14 @@
     "solo": {
      "tier": "PLATINUM",
      "division": "II",
-     "lp": 45
+     "lp": 63
     },
     "flex": {
      "tier": "PLATINUM",
      "division": "IV",
      "lp": 38
     },
-    "score": 5345
+    "score": 5363
    }
   ],
   "7": [
@@ -763,15 +763,15 @@
     "date": "2026-12-22",
     "solo": {
      "tier": "SILVER",
-     "division": "II",
-     "lp": 80
+     "division": "I",
+     "lp": 24
     },
     "flex": {
      "tier": "BRONZE",
      "division": "III",
      "lp": 35
     },
-    "score": 3380
+    "score": 3424
    }
   ],
   "3": [
