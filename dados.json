@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-23T14:34:46-03:00",
+ "updatedAt": "2026-12-23T18:09:37-03:00",
  "ddragonVer": "16.24.1",
  "players": [
   {
@@ -29604,8 +29604,66 @@
     ]
    },
    "liveGame": {
-    "inGame": false,
-    "data": null
+    "inGame": true,
+    "data": {
+     "gameId": 3317455370,
+     "gameMode": "CLASSIC",
+     "gameType": "MATCHED",
+     "queueId": 400,
+     "gameTimeFormatted": "7m 26s",
+     "participants": [
+      {
+       "riotId": "Lagartoxo736#br2",
+       "champion": "DrMundo",
+       "teamId": 100
+      },
+      {
+       "riotId": "fazendeirok9#br1",
+       "champion": "MissFortune",
+       "teamId": 100
+      },
+      {
+       "riotId": "Bnkai#01122",
+       "champion": "Morgana",
+       "teamId": 100
+      },
+      {
+       "riotId": "Patinador#2123",
+       "champion": "Vi",
+       "teamId": 100
+      },
+      {
+       "riotId": "FotossinteseCSJ#CSJ",
+       "champion": "Ryze",
+       "teamId": 100
+      },
+      {
+       "riotId": "Vanekão#br1",
+       "champion": "Darius",
+       "teamId": 200
+      },
+      {
+       "riotId": "IDC PaiPelado#br1",
+       "champion": "Vladimir",
+       "teamId": 200
+      },
+      {
+       "riotId": "LOUD FALL#br2",
+       "champion": "Aphelios",
+       "teamId": 200
+      },
+      {
+       "riotId": "Kaizenwu#kai",
+       "champion": "Leona",
+       "teamId": 200
+      },
+      {
+       "riotId": "MidirMecanico#767",
+       "champion": "Viego",
+       "teamId": 200
+      }
+     ]
+    }
    },
    "history": [
     {
